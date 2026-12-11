@@ -25,6 +25,16 @@
 
 ## My rules (add 3 to 5 of your own)
 Write rules about HOW AI should work, not new features.
--
--
--
+### My rules
+
+- Always read `AGENTS.md`, `spec.md`, `plan.md`, and `tasks.md` before starting development work.
+
+- Implement only one task at a time. Do not proceed to the next task without my approval.
+
+- Never modify or delete the locked tests (T1–T8) in `tests.js`.
+
+- Keep business logic separate from UI logic. All business rules must be implemented in `logic.js`.
+
+- Follow the approved specifications strictly. Do not add unnecessary features or change existing requirements without approval.
+
+
