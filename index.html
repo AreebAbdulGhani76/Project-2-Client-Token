@@ -1,8 +1,322 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Clinic Tokens</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinic Tokens — Reception Desk</title>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --border: #d9e2ec;
+      --text: #102a43;
+      --muted: #627d98;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --success: #065f46;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --waiting-bg: #eff6ff;
+      --waiting-text: #1d4ed8;
+      --called-bg: #ecfdf5;
+      --called-text: #047857;
+      --cancelled-bg: #f1f5f9;
+      --cancelled-text: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    .summary {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(16, 42, 67, 0.05);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .booking-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      font: inherit;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .field input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+      border-color: var(--primary);
+    }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .btn-secondary:hover {
+      background: #0f172a;
+    }
+
+    .btn-cancel {
+      background: #fff;
+      color: var(--danger);
+      border-color: var(--danger-border);
+      padding: 5px 11px;
+      font-size: 0.85rem;
+    }
+
+    .btn-cancel:hover {
+      background: var(--danger-bg);
+    }
+
+    .actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .actions-bar h2 {
+      margin: 0;
+    }
+
+    .message {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      display: none;
+    }
+
+    .message.is-visible {
+      display: block;
+    }
+
+    .message.is-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .message.is-success {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .token-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .token-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 140px 105px 86px;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .token-row:first-child {
+      border-top: none;
+    }
+
+    .token-num {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .token-name {
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .token-phone {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-block;
+      text-align: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .badge-waiting {
+      background: var(--waiting-bg);
+      color: var(--waiting-text);
+    }
+
+    .badge-called {
+      background: var(--called-bg);
+      color: var(--called-text);
+    }
+
+    .badge-cancelled {
+      background: var(--cancelled-bg);
+      color: var(--cancelled-text);
+    }
+
+    .empty-state {
+      color: var(--muted);
+      text-align: center;
+      padding: 20px 8px;
+      margin: 0;
+    }
+
+    @media (max-width: 660px) {
+      .booking-form {
+        grid-template-columns: 1fr;
+      }
+
+      .token-row {
+        grid-template-columns: 56px 1fr auto;
+        grid-template-areas:
+          "num name badge"
+          "num phone action";
+      }
+
+      .token-num { grid-area: num; }
+      .token-name { grid-area: name; }
+      .token-phone { grid-area: phone; }
+      .token-status { grid-area: badge; justify-self: end; }
+      .token-action { grid-area: action; justify-self: end; }
+    }
+  </style>
+</head>
 <body>
-  <h1>Clinic Tokens</h1>
-  <p>Not built yet. Write the specs first.</p>
+  <main class="container">
+    <header>
+      <h1>Clinic Tokens</h1>
+      <div id="queue-summary" class="summary">0 / 20 active today</div>
+    </header>
+
+    <div id="message-banner" class="message" role="status" aria-live="polite"></div>
+
+    <section class="card" aria-labelledby="book-heading">
+      <h2 id="book-heading">Book New Token</h2>
+      <form id="booking-form" class="booking-form" novalidate>
+        <div class="field">
+          <label for="patient-name">Patient Name</label>
+          <input id="patient-name" name="name" type="text" placeholder="e.g. Ali Raza" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="patient-phone">Phone Number</label>
+          <input id="patient-phone" name="phone" type="tel" placeholder="0300-1234567" autocomplete="off" required>
+        </div>
+        <button type="submit" class="btn-primary">Book Token</button>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="queue-heading">
+      <div class="actions-bar">
+        <h2 id="queue-heading">Today's Queue</h2>
+        <button id="call-next-btn" type="button" class="btn-secondary">Call Next</button>
+      </div>
+      <div id="token-list">
+        <p class="empty-state">No tokens booked yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="logic.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>

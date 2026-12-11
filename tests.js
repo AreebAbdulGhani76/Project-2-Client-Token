@@ -29,4 +29,22 @@ test("T8 (R6) Nobody waiting gives a clear message", () => {
 });
 
 // MY TESTS (write these after the client change)
-// test("T9 (R8) ...", () => { ... });
+test("T9 (R1) Accepts and normalizes Pakistani mobile formats with strictPhone", () => {
+  const c = createClinic({ limit: 5, strictPhone: true });
+  accepted(c.book({ name: "Ali", phone: "03001234567" }));
+  accepted(c.book({ name: "Sara", phone: "0301-1234567" }));
+  accepted(c.book({ name: "Bilal", phone: "0302 1234567" }));
+  const list = c.getTokens();
+  equal(list[0].phone, "03001234567", "Plain format");
+  equal(list[1].phone, "03011234567", "Hyphen format");
+  equal(list[2].phone, "03021234567", "Space format");
+});
+
+test("T10 (R1, R6) Refuses empty name or invalid Pakistani mobile with strictPhone", () => {
+  const c = createClinic({ limit: 5, strictPhone: true });
+  refused(c.book({ name: "   ", phone: "03001234567" }), "Blank name");
+  refused(c.book({ name: "Ali", phone: "" }), "Empty phone");
+  refused(c.book({ name: "Ali", phone: "04001234567" }), "Wrong prefix");
+  refused(c.book({ name: "Ali", phone: "0300123456" }), "Too short");
+  equal(c.getTokens().length, 0, "No tokens added");
+});
