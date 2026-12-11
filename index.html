@@ -169,6 +169,31 @@
       margin: 0;
     }
 
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-bar select,
+    .filter-bar input {
+      width: 100%;
+      padding: 8px 10px;
+      font: inherit;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .filter-bar select:focus,
+    .filter-bar input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+      border-color: var(--primary);
+    }
+
     .message {
       padding: 10px 14px;
       border-radius: 8px;
@@ -262,7 +287,8 @@
     }
 
     @media (max-width: 660px) {
-      .booking-form {
+      .booking-form,
+      .filter-bar {
         grid-template-columns: 1fr;
       }
 
@@ -309,6 +335,15 @@
       <div class="actions-bar">
         <h2 id="queue-heading">Today's Queue</h2>
         <button id="call-next-btn" type="button" class="btn-secondary">Call Next</button>
+      </div>
+      <div class="filter-bar">
+        <select id="status-filter" aria-label="Filter by status">
+          <option value="all">All statuses</option>
+          <option value="waiting">Waiting</option>
+          <option value="called">Called</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <input id="search-query" type="search" placeholder="Search by name or phone..." aria-label="Search by name or phone">
       </div>
       <div id="token-list">
         <p class="empty-state">No tokens booked yet.</p>

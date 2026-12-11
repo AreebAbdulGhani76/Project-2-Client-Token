@@ -6,6 +6,8 @@
   const nameInput = document.getElementById("patient-name");
   const phoneInput = document.getElementById("patient-phone");
   const callNextBtn = document.getElementById("call-next-btn");
+  const statusFilter = document.getElementById("status-filter");
+  const searchInput = document.getElementById("search-query");
   const messageBanner = document.getElementById("message-banner");
   const queueSummary = document.getElementById("queue-summary");
   const tokenListEl = document.getElementById("token-list");
@@ -65,21 +67,37 @@
 
     saveTokens(clinic.getTokens());
     showMessage("Token #" + token + " has been cancelled.", false);
-    render();
+    statusFilter.addEventListener("change", render);
+  searchInput.addEventListener("input", render);
+
+  render();
   }
 
   function render() {
-    const tokens = clinic.getTokens();
-    const activeCount = tokens.filter(
+    const allTokens = clinic.getTokens();
+    const activeCount = allTokens.filter(
       t => t.status === "waiting" || t.status === "called"
     ).length;
     queueSummary.textContent = activeCount + " / " + DAILY_LIMIT + " active today";
 
+    const tokens = clinic.getTokens({
+      status: statusFilter.value,
+      query: searchInput.value
+    });
+
     tokenListEl.innerHTML = "";
-    if (tokens.length === 0) {
+    if (allTokens.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty-state";
       empty.textContent = "No tokens booked yet.";
+      tokenListEl.appendChild(empty);
+      return;
+    }
+
+    if (tokens.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = "No tokens match the current filter or search.";
       tokenListEl.appendChild(empty);
       return;
     }
@@ -150,7 +168,10 @@
     form.reset();
     nameInput.focus();
     showMessage("Booked Token #" + result.token + ".", false);
-    render();
+    statusFilter.addEventListener("change", render);
+  searchInput.addEventListener("input", render);
+
+  render();
   });
 
   callNextBtn.addEventListener("click", function () {
@@ -162,8 +183,14 @@
 
     saveTokens(clinic.getTokens());
     showMessage("Calling Token #" + result.token + ".", false);
-    render();
+    statusFilter.addEventListener("change", render);
+  searchInput.addEventListener("input", render);
+
+  render();
   });
+
+  statusFilter.addEventListener("change", render);
+  searchInput.addEventListener("input", render);
 
   render();
 })();

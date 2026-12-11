@@ -29,22 +29,43 @@ test("T8 (R6) Nobody waiting gives a clear message", () => {
 });
 
 // MY TESTS (write these after the client change)
-test("T9 (R1) Accepts and normalizes Pakistani mobile formats with strictPhone", () => {
+test("T9 (R8) Filter tokens by status without changing stored data", () => {
   const c = createClinic({ limit: 5, strictPhone: true });
-  accepted(c.book({ name: "Ali", phone: "03001234567" }));
-  accepted(c.book({ name: "Sara", phone: "0301-1234567" }));
-  accepted(c.book({ name: "Bilal", phone: "0302 1234567" }));
-  const list = c.getTokens();
-  equal(list[0].phone, "03001234567", "Plain format");
-  equal(list[1].phone, "03011234567", "Hyphen format");
-  equal(list[2].phone, "03021234567", "Space format");
+  accepted(c.book({ name: "Ali", phone: "03001111111" }));
+  accepted(c.book({ name: "Sara", phone: "03002222222" }));
+  accepted(c.book({ name: "Bilal", phone: "03003333333" }));
+  accepted(c.callNext());
+  accepted(c.cancel(2));
+
+  const waiting = c.getTokens({ status: "waiting" });
+  equal(waiting.length, 1, "Waiting count");
+  equal(waiting[0].token, 3, "Waiting token");
+
+  const called = c.getTokens({ status: "called" });
+  equal(called.length, 1, "Called count");
+  equal(called[0].token, 1, "Called token");
+
+  const cancelled = c.getTokens({ status: "cancelled" });
+  equal(cancelled.length, 1, "Cancelled count");
+  equal(cancelled[0].token, 2, "Cancelled token");
+
+  equal(c.getTokens({ status: "all" }).length, 3, "All tokens still stored");
 });
 
-test("T10 (R1, R6) Refuses empty name or invalid Pakistani mobile with strictPhone", () => {
+test("T10 (R8) Search by name or formatted phone (special case: hyphen/space & no-match)", () => {
   const c = createClinic({ limit: 5, strictPhone: true });
-  refused(c.book({ name: "   ", phone: "03001234567" }), "Blank name");
-  refused(c.book({ name: "Ali", phone: "" }), "Empty phone");
-  refused(c.book({ name: "Ali", phone: "04001234567" }), "Wrong prefix");
-  refused(c.book({ name: "Ali", phone: "0300123456" }), "Too short");
-  equal(c.getTokens().length, 0, "No tokens added");
+  accepted(c.book({ name: "Ali Raza", phone: "0300-1234567" }));
+  accepted(c.book({ name: "Sara Khan", phone: "0301 9876543" }));
+
+  const byName = c.getTokens({ query: "ali" });
+  equal(byName.length, 1, "Case-insensitive name match");
+  equal(byName[0].token, 1, "Matched Ali");
+
+  const byFormattedPhone = c.getTokens({ query: "0301-987" });
+  equal(byFormattedPhone.length, 1, "Hyphenated query matches normalized phone");
+  equal(byFormattedPhone[0].token, 2, "Matched Sara");
+
+  const noMatch = c.getTokens({ query: "9999999" });
+  equal(noMatch.length, 0, "No-match returns empty list");
+  equal(c.getTokens().length, 2, "Original tokens unchanged");
 });

@@ -98,8 +98,28 @@ function createClinic(options = {}) {
     return { ok: true, token: next.token };
   }
 
-  function getTokens() {
-    return list.map(t => ({ ...t }));
+  function getTokens(filter = {}) {
+    const { status = "all", query = "" } = filter || {};
+    const cleanStatus =
+      typeof status === "string" && status.trim() ? status.trim().toLowerCase() : "all";
+    const rawQuery = typeof query === "string" ? query.trim().toLowerCase() : "";
+    const phoneQuery = normalizePhone(typeof query === "string" ? query : "");
+
+    return list
+      .filter(t => {
+        if (cleanStatus !== "all" && t.status !== cleanStatus) {
+          return false;
+        }
+        if (rawQuery) {
+          const nameMatches = t.name.toLowerCase().includes(rawQuery);
+          const phoneMatches = phoneQuery
+            ? normalizePhone(t.phone).includes(phoneQuery)
+            : false;
+          return nameMatches || phoneMatches;
+        }
+        return true;
+      })
+      .map(t => ({ ...t }));
   }
 
   return {

@@ -19,7 +19,7 @@
 - `book({ name, phone })` returns `{ ok: true, token: 1 }`
 - `cancel(token)` returns `{ ok: true }`
 - `callNext()` returns `{ ok: true, token: 1 }`
-- `getTokens()` returns a list like `[{ token: 1, name, phone, status: "waiting" }]`
+- `getTokens(filter)` returns a list like `[{ token: 1, name, phone, status: "waiting" }]`. Optional `filter` (`{ status, query }`) filters by status and/or matches patient name or phone.
 - Status is "waiting", "called" or "cancelled"
 - When something is refused, return `{ ok: false, error: "clear message" }`
 
